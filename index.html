@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>看盤助手</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#26364c;--text:#edf3fb;--muted:#9aabc0;--green:#34d399;--red:#fb7185;--blue:#7dd3fc;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#0e1727);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(82px + env(safe-area-inset-bottom));}
+header{max-width:900px;margin:0 auto;padding:18px 2px 12px;display:flex;align-items:center;justify-content:space-between}h1{font-size:22px;margin:0;font-weight:750}.sub{font-size:12px;color:var(--muted);margin-top:5px}.pill{border:1px solid #38506d;border-radius:99px;padding:6px 10px;color:var(--blue);font-size:11px}
+main{max-width:900px;margin:auto}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;font-size:13px}.tab.active{background:#1c3851;color:#dff5ff;border-color:#3c7699}
+.panel{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:0 10px 28px #0002}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}.big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);padding:12px;border-radius:13px}.metric b{display:block;font-size:17px;margin-top:5px}.section{font-size:15px;font-weight:700;margin:4px 0 12px}.btn{border:0;border-radius:12px;padding:11px 14px;background:#256184;color:white;font-weight:650;font-size:13px}.btn.secondary{background:#24344a;color:#dbeafe;border:1px solid #38506d}.btn.danger{background:#512635;color:#fecdd3}.btn:active{transform:scale(.98)}input,select{width:100%;background:#0c1625;border:1px solid #33465f;border-radius:10px;padding:11px;color:var(--text);font-size:14px;min-width:0}label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--gold)}canvas{width:100%;height:190px;display:block;background:#0c1625;border-radius:12px}.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#2b2619;border-radius:8px;color:#fce7b2;font-size:12px;line-height:1.55}.hidden{display:none!important}.empty{color:var(--muted);font-size:13px;line-height:1.6;padding:10px 0}.bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}.bottom span{max-width:900px;width:100%;font-size:11px;color:var(--muted);text-align:center}.tag{font-size:10px;padding:4px 7px;border-radius:7px;background:#25384d;color:#b9d9ed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.layout .panel{margin-bottom:0}}
+</style>
+</head>
+<body>
+<header><div><h1>看盤助手</h1><div class="sub">個人版 · 本機資料儲存</div></div><span class="pill">V1 原型</span></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="home">總覽</button><button class="tab" data-tab="watch">自選清單</button><button class="tab" data-tab="portfolio">持倉管理</button><button class="tab" data-tab="data">行情資料</button>
+</nav>
+<section id="home">
+<div class="panel">
+<div class="row"><div><div class="muted small">目前選取標的</div><div class="section" id="heroSymbol">尚未新增標的</div></div><span class="tag">手動 / 匯入資料</span></div>
+<div class="big" id="heroPrice">—</div><div class="muted small" id="heroChange">尚無即時行情</div>
+<div class="grid" style="margin-top:16px">
+<div class="metric"><span class="muted small">MACD</span><b id="macd">—</b></div>
+<div class="metric"><span class="muted small">RSI(14)</span><b id="rsi">—</b></div>
+<div class="metric"><span class="muted small">成交量</span><b id="volume">—</b></div>
+<div class="metric"><span class="muted small">資料筆數</span><b id="bars">0</b></div>
+</div>
+</div>
+<div class="layout">
+<div class="panel"><div class="row"><div class="section">價格走勢</div><span class="muted small">匯入歷史 CSV 後顯示</span></div><canvas id="chart" width="800" height="260"></canvas><div class="muted small" style="margin-top:9px">圖表為收盤價折線，不代表即時報價。</div></div>
+<div class="panel"><div class="section">系統觀察</div><div id="signal" class="empty">新增標的並匯入歷史行情後，這裡會顯示技術指標觀察。V1 不會自動給出買賣指令。</div><div class="notice" style="margin-top:12px">行情尚未串接券商或資料供應商。畫面不會自行產生即時價格；請勿把示意數據當成交易依據。</div></div>
+</div>
+</section>
+<section id="watch" class="hidden">
+<div class="panel"><div class="section">新增自選標的</div><div class="formgrid"><div><label>股票代號</label><input id="newSymbol" placeholder="例如 00995A"></div><div><label>名稱（選填）</label><input id="newName" placeholder="標的名稱"></div></div><div class="actions"><button class="btn" id="addStock">新增標的</button></div></div>
+<div class="panel"><div class="section">自選清單</div><div id="watchList" class="empty">目前沒有標的，請先新增。</div></div>
+</section>
+<section id="portfolio" class="hidden">
+<div class="panel"><div class="section">新增 / 更新持倉</div><div class="formgrid"><div><label>股票代號</label><select id="pSymbol"></select></div><div><label>持有張數</label><input id="pLots" type="number" min="0" step="1" placeholder="例如 20"></div><div><label>平均成本（元）</label><input id="pCost" type="number" min="0" step="0.01" placeholder="例如 16.67"></div><div><label>目前價格（選填）</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="可手動輸入"></div></div><div class="actions"><button class="btn" id="savePosition">儲存持倉</button></div></div>
+<div class="panel"><div class="section">持倉摘要</div><div id="positions" class="empty">尚未建立持倉。</div></div>
+</section>
+<section id="data" class="hidden">
+<div class="panel"><div class="section">更新標的行情</div><label>選擇標的</label><select id="dataSymbol"></select><div class="formgrid"><div><label>最新價格</label><input id="quotePrice" type="number" step="0.01" placeholder="手動輸入"></div><div><label>漲跌幅（%）</label><input id="quoteChange" type="number" step="0.01" placeholder="例如 1.25"></div><div><label>成交量（股 / 張請自行統一）</label><input id="quoteVolume" type="number" step="1" placeholder="成交量"></div><div><label>更新時間</label><input id="quoteTime" disabled></div></div><div class="actions"><button class="btn" id="saveQuote">儲存行情</button></div></div>
+<div class="panel"><div class="section">匯入歷史行情 CSV</div><div class="muted small" style="line-height:1.6">CSV 欄位需包含：Date, Open, High, Low, Close, Volume。可使用 Excel 匯出 CSV UTF-8。至少需要 20 筆收盤資料，才能較有參考價值地計算指標。</div><label>選擇 CSV 檔案</label><input type="file" id="csvFile" accept=".csv,text/csv"><div class="actions"><button class="btn secondary" id="downloadTemplate">下載 CSV 範本</button></div><div id="importStatus" class="muted small" style="margin-top:10px"></div></div>
+<div class="panel"><div class="section">資料與隱私</div><div class="muted small" style="line-height:1.7">目前資料只存在這台裝置的瀏覽器儲存空間，不會上傳伺服器。清除 Safari 網站資料可能會刪除紀錄，建議定期匯出備份（下一版可加入備份功能）。</div><div class="actions"><button class="btn danger" id="clearData">清除本機所有資料</button></div></div>
+</section>
+</main>
+<div class="bottom"><span>V1 僅為個人操作原型 · 非投資建議 · 尚未連接即時行情</span></div>
+<script>
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem('stock-helper-v1')||'{"stocks":[],"positions":{},"quotes":{},"history":{}}');
+function persist(){localStorage.setItem('stock-helper-v1',JSON.stringify(db));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selected(){return db.stocks[0]?.symbol||''}
+function fillSelects(){['pSymbol','dataSymbol'].forEach(id=>{$(id).innerHTML=db.stocks.map(s=>`<option value="${esc(s.symbol)}">${esc(s.symbol)} ${esc(s.name||'')}</option>`).join('')})}
+function fmt(n,d=2){return Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function ema(values,period){let k=2/(period+1),out=[];values.forEach((v,i)=>out.push(i===0?v:v*k+out[i-1]*(1-k)));return out}
+function calc(){let s=selected(),h=db.history[s]||[],c=h.map(x=>x.close);if(c.length<2)return null;let e12=ema(c,12),e26=ema(c,26),dif=e12.map((v,i)=>v-e26[i]),dea=ema(dif,9),osc=dif.map((v,i)=>(v-dea[i])*2);let gains=0,loss=0;for(let i=Math.max(1,c.length-14);i<c.length;i++){let d=c[i]-c[i-1];if(d>0)gains+=d;else loss-=d}let rs=loss===0?100:gains/Math.max(loss,1e-9);let rsi=100-100/(1+rs);return {dif:dif.at(-1),dea:dea.at(-1),osc:osc.at(-1),rsi,closes:c}}
+function draw(vals){let cv=$('chart'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26364c';ctx.lineWidth=1;for(let i=1;i<4;i++){let y=i*h/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}if(!vals||vals.length<2){ctx.fillStyle='#9aabc0';ctx.font='18px sans-serif';ctx.fillText('等待匯入歷史行情',w/2-85,h/2);return}let min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;ctx.strokeStyle='#7dd3fc';ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>{let x=12+i*(w-24)/(vals.length-1),y=h-15-(v-min)/range*(h-30);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+function render(){fillSelects();let s=selected(),stock=db.stocks.find(x=>x.symbol===s),q=db.quotes[s],h=db.history[s]||[],ind=calc();$('heroSymbol').textContent=stock?`${stock.symbol} ${stock.name||''}`:'尚未新增標的';$('heroPrice').textContent=q?fmt(q.price):'—';$('heroChange').textContent=q?`漲跌幅 ${q.change>=0?'+':''}${fmt(q.change)}% · 更新 ${q.time}`:'尚無即時行情';$('heroChange').className='muted small '+(q?(q.change>=0?'positive':'negative'):'');$('macd').textContent=ind?fmt(ind.dif):'—';$('rsi').textContent=ind?fmt(ind.rsi,1):'—';$('volume').textContent=q&&q.volume?Number(q.volume).toLocaleString('zh-TW'):'—';$('bars').textContent=h.length;$('signal').innerHTML=ind?`<div class="listitem"><b>MACD：</b>${ind.dif>ind.dea?'DIF 高於訊號線':'DIF 低於訊號線'}（僅為指標狀態）</div><div class="listitem"><b>RSI(14)：</b>${fmt(ind.rsi,1)} ${ind.rsi>=70?'偏高區':ind.rsi<=30?'偏低區':'中間區'}</div><div class="listitem"><b>OSC：</b>${fmt(ind.osc)} ${ind.osc>=0?'柱體為正':'柱體為負'}</div><div class="muted small">指標依匯入的收盤價計算；資料品質與週期會影響結果。</div>`:'匯入至少數筆歷史收盤價後，顯示 MACD / RSI 觀察。';draw(ind?.closes);$('watchList').innerHTML=db.stocks.length?db.stocks.map(x=>{let z=db.quotes[x.symbol];return `<div class="listitem row"><div><b>${esc(x.symbol)}</b><div class="muted small">${esc(x.name||'')}</div></div><div style="text-align:right">${z?`<b>${fmt(z.price)}</b><div class="small ${z.change>=0?'positive':'negative'}">${z.change>=0?'+':''}${fmt(z.change)}%</div>`:'<span class="muted small">未輸入行情</span>'}</div><button class="btn secondary" data-remove="${esc(x.symbol)}">刪除</button></div>`}).join(''):'目前沒有標的，請先新增。';$('positions').innerHTML=Object.keys(db.positions).length?Object.entries(db.positions).map(([sym,p])=>{let q=db.quotes[sym],price=q?.price||p.price||0,pnl=price?(price-p.cost)*p.lots*1000:null;return `<div class="listitem"><div class="row"><b>${esc(sym)}</b><b>${p.lots} 張</b></div><div class="muted small">均價 ${fmt(p.cost)} · 參考現價 ${price?fmt(price):'未設定'}</div><div class="${pnl===null?'muted':pnl>=0?'positive':'negative'}" style="margin-top:5px">${pnl===null?'尚無損益資料':`未實現損益約 ${pnl>=0?'+':''}${Math.round(pnl).toLocaleString('zh-TW')} 元`}</div></div>`}).join(''):'尚未建立持倉。';}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['home','watch','portfolio','data'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));}));
+$('addStock').onclick=()=>{let symbol=$('newSymbol').value.trim().toUpperCase();if(!symbol)return alert('請輸入股票代號');if(db.stocks.some(x=>x.symbol===symbol))return alert('此標的已存在');db.stocks.push({symbol,name:$('newName').value.trim()});$('newSymbol').value='';$('newName').value='';persist()};
+$('watchList').addEventListener('click',e=>{let sym=e.target.dataset.remove;if(!sym)return;if(!confirm(`刪除 ${sym} 及其本機行情資料？`))return;db.stocks=db.stocks.filter(x=>x.symbol!==sym);delete db.quotes[sym];delete db.history[sym];delete db.positions[sym];persist()});
+$('saveQuote').onclick=()=>{let s=$('dataSymbol').value;if(!s)return alert('請先新增標的');let p=Number($('quotePrice').value);if(!(p>0))return alert('請輸入有效價格');db.quotes[s]={price:p,change:Number($('quoteChange').value||0),volume:Number($('quoteVolume').value||0),time:new Date().toLocaleString('zh-TW')};$('importStatus').textContent='行情已儲存於本機。';persist()};
+$('savePosition').onclick=()=>{let s=$('pSymbol').value,l=Number($('pLots').value),c=Number($('pCost').value),p=Number($('pPrice').value);if(!s||!(l>=0)||!(c>0))return alert('請確認標的、張數及平均成本');db.positions[s]={lots:l,cost:c,price:p||null};persist()};
+$('csvFile').onchange=async e=>{let file=e.target.files[0],s=$('dataSymbol').value;if(!file||!s)return alert('請先選擇標的');let txt=await file.text(),lines=txt.trim().split(/\r?\n/),head=lines.shift().split(',').map(x=>x.trim().toLowerCase()),idx=k=>head.indexOf(k);if(idx('close')<0)return $('importStatus').textContent='找不到 Close 欄位。請確認 CSV 欄位名稱。';let rows=lines.map(line=>{let a=line.split(',');return {date:a[idx('date')]||'',open:Number(a[idx('open')])||0,high:Number(a[idx('high')])||0,low:Number(a[idx('low')])||0,close:Number(a[idx('close')]),volume:Number(a[idx('volume')])||0}}).filter(x=>x.close>0);if(rows.length<2)return $('importStatus').textContent='有效收盤價不足。';db.history[s]=rows;persist();$('importStatus').textContent=`成功匯入 ${rows.length} 筆 ${s} 歷史資料。`};
+$('downloadTemplate').onclick=()=>{let blob=new Blob(['Date,Open,High,Low,Close,Volume\n2026-01-01,10,10.2,9.9,10.1,100000\n2026-01-02,10.1,10.4,10,10.3,120000\n'],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock_history_template.csv';a.click();URL.revokeObjectURL(a.href)};
+$('clearData').onclick=()=>{if(confirm('確定清除所有自選、行情、歷史資料及持倉？')){localStorage.removeItem('stock-helper-v1');db={stocks:[],positions:{},quotes:{},history:{}};render()}};
+$('quoteTime').value='儲存時自動記錄';render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
